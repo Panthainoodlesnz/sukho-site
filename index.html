@@ -322,8 +322,29 @@ footer .stat{margin:0 0 12px;background:#fff;color:#9A2D20;border-color:#E5604F}
 @media(max-width:560px){.mean p br{display:none}}
 
 /* v66 : promo code line */
-.hx .pcode{margin-top:clamp(8px,2vw,12px);font:500 clamp(.8rem,3.2vw,1.05rem)/1.2 var(--sans);color:#2F3D17;text-align:center}
-.hx .pcode b{font:700 1.08em var(--sans);letter-spacing:.14em;color:#A11E2B;margin-left:.2em}
+.hx .pcode{margin-top:clamp(10px,2.4vw,14px);font:700 clamp(1.1rem,4.9vw,1.55rem)/1.25 var(--sans);color:#2F3D17;text-align:center}
+.hx .pcode b{font:800 1.12em var(--sans);letter-spacing:.12em;color:#A11E2B;margin:0 .1em 0 .25em;white-space:nowrap}
+.hx .pcode small{display:block;margin-top:2px;font:500 .62em var(--sans);color:#5b5a3a;letter-spacing:.02em}
+@media(min-width:900px){.hx .pcode{font-size:clamp(1.05rem,1.55vw,1.3rem);white-space:nowrap}}
+
+/* v68 : tap-to-copy code */
+.hx button.pcode{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin-top:clamp(10px,2.4vw,14px);padding:clamp(10px,2.6vw,14px) 12px;border-radius:16px;background:#FFFBF2;box-shadow:0 0 0 1.5px #D9A21B inset,0 6px 14px -8px rgba(60,40,0,.4);text-align:center;font-family:var(--sans)}
+.hx button.pcode:focus-visible{outline:3px solid #2F3D17;outline-offset:2px}
+.hx .pc-a{font:700 clamp(1rem,4.2vw,1.3rem)/1.1 var(--sans);color:#2F3D17}
+.hx .pc-b{display:inline-flex;align-items:center;gap:10px}
+.hx .pc-b b{font:800 clamp(1.5rem,6.6vw,2.1rem)/1 var(--sans);letter-spacing:.14em;color:#A11E2B;margin:0}
+.hx .pc-b svg{width:clamp(22px,5.4vw,28px);height:auto;fill:none;stroke:#A11E2B;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hx .pc-c{font:500 clamp(.78rem,3.2vw,.98rem)/1.25 var(--sans);color:#4b4a2d}
+.hx button.pcode.ok{background:#EDF3DF;box-shadow:0 0 0 1.5px #4B5E2A inset}
+.hx button.pcode.ok .pc-c{color:#2F3D17;font-weight:700}
+@media(min-width:900px){.hx button.pcode{white-space:normal}.hx .pc-a{font-size:clamp(.95rem,1.4vw,1.15rem)}.hx .pc-b b{font-size:clamp(1.4rem,2vw,1.8rem)}}
+
+/* v69 : pulse to catch attention */
+@keyframes codePulse{0%,100%{box-shadow:0 0 0 1.5px #D9A21B inset,0 0 0 0 rgba(217,162,27,.65),0 6px 14px -8px rgba(60,40,0,.4);background:#FFFBF2}50%{box-shadow:0 0 0 2.5px #D9A21B inset,0 0 0 12px rgba(217,162,27,0),0 6px 14px -8px rgba(60,40,0,.4);background:#FFF1C9}}
+@keyframes codeNudge{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.hx button.pcode:not(.ok){animation:codePulse 1.4s ease-in-out infinite,codeNudge 1.4s ease-in-out infinite}
+.hx button.pcode:hover,.hx button.pcode:focus-visible{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.hx button.pcode:not(.ok){animation:codePulse 2.4s ease-in-out infinite}}
 </style></head>
 <body>
 
@@ -348,7 +369,7 @@ footer .stat{margin:0 0 12px;background:#fff;color:#9A2D20;border-color:#E5604F}
     <div class="p15">15% OFF</div>
     <div class="pye">YOUR ENTIRE ORDER</div>
     <div class="pdt"><span id="pdate">Valid until 31 December 2026</span></div>
-    <div class="pcode">Enter code <b>SUKHO15</b> at checkout</div>
+    <button type="button" class="pcode" id="copyCode" aria-label="Copy discount code SUKHO15"><span class="pc-a">Tap to copy your code</span><span class="pc-b"><b>SUKHO15</b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></span><span class="pc-c" id="copyMsg">Then paste it in the promo field at checkout</span></button>
     <img id="promo" alt="" hidden>
    </div>
    <div class="btns">
@@ -466,5 +487,12 @@ var HOURS={Mon:null,Tue:[16,21],Wed:[16,21],Thu:[16,21],Fri:[16,21],Sat:[12,21],
   $("menuAllergy").addEventListener("click",function(){var s=$("signBtn");if(s)s.click();});
  }catch(e){}
 })();
+</script>
+
+<script>
+(function(){try{var b=document.getElementById("copyCode");if(!b)return;var m=document.getElementById("copyMsg"),orig=m.innerHTML;
+function done(){b.classList.add("ok");m.textContent="Copied! Now paste it at checkout";setTimeout(function(){b.classList.remove("ok");m.innerHTML=orig},3500)}
+function fallback(){var a=document.createElement("textarea");a.value="SUKHO15";a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(a);done()}
+b.addEventListener("click",function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText("SUKHO15").then(done,fallback)}else fallback()})}catch(e){}})();
 </script>
 </body></html>
